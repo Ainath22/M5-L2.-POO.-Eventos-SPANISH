@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐢 Atrapa la Tortuga — Misión 1</title>
+<style>
+  :root{
+    --bg: #EAF4EE;
+    --bg-panel: #FFFFFF;
+    --pond: #DCEFE6;
+    --forest: #14532D;
+    --forest-deep:#0D3B21;
+    --leaf: #2E9E6C;
+    --leaf-light:#8FD9B6;
+    --sun: #F5B324;
+    --sun-deep:#D9930A;
+    --coral: #E8604C;
+    --coral-deep:#C94A38;
+    --text: #1C2B24;
+    --text-soft:#51655C;
+    --line: #CFE6DA;
+    --shadow: rgba(20,83,45,0.16);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100vh;
+    background:
+      radial-gradient(circle at 8% 8%, #F4FBF6 0%, transparent 40%),
+      radial-gradient(circle at 95% 15%, #E3F4E9 0%, transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI Rounded", "Nunito", "Segoe UI", Verdana, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{ margin:0; font-weight:800; letter-spacing:.2px; }
+
+  button{ font-family:inherit; cursor:pointer; border:none; }
+  button:focus-visible, .block:focus-visible, .mc-option:focus-visible{
+    outline:3px solid var(--sun-deep); outline-offset:2px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    padding:22px 24px 16px;
+    background: linear-gradient(180deg, var(--forest) 0%, var(--forest-deep) 100%);
+    color:#fff;
+    box-shadow:0 6px 18px var(--shadow);
+  }
+  .header-top{
+    display:flex; align-items:center; justify-content:space-between;
+    max-width:1180px; margin:0 auto 14px; flex-wrap:wrap; gap:10px;
+  }
+  .title-block h1{
+    font-size:clamp(24px, 3.4vw, 34px);
+    display:flex; align-items:center; gap:10px;
+  }
+  .title-block .sub{
+    color:var(--leaf-light); font-weight:700; font-size:15px; margin-top:2px;
+  }
+  .stars-counter{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,0.12);
+    padding:8px 16px; border-radius:999px; font-weight:800; font-size:16px;
+  }
+
+  /* Lily-pad stepper (signature element) */
+  .pond-track{
+    max-width:1180px; margin:0 auto; position:relative;
+    padding:6px 8px 2px;
+  }
+  .pond-line{
+    position:absolute; left:34px; right:34px; top:29px; height:4px;
+    background:rgba(255,255,255,0.18); border-radius:4px; z-index:0;
+  }
+  .pond-line-fill{
+    position:absolute; left:34px; top:29px; height:4px;
+    background: var(--sun); border-radius:4px; z-index:1;
+    transition: width .5s ease;
+  }
+  .pads{
+    display:flex; justify-content:space-between; position:relative; z-index:2;
+  }
+  .pad{
+    width:52px; display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .pad-dot{
+    width:34px; height:34px; border-radius:50%;
+    background: rgba(255,255,255,0.15);
+    border:3px solid rgba(255,255,255,0.3);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:14px; color:#fff;
+    transition: all .3s ease; position:relative;
+  }
+  .pad-dot.done{ background:var(--leaf); border-color:var(--leaf-light); }
+  .pad-dot.current{ border-color:var(--sun); box-shadow:0 0 0 5px rgba(245,179,36,0.25); }
+  .pad-turtle{
+    position:absolute; top:-30px; font-size:22px;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,.35));
+    transition: left .5s ease; animation: bob 1.6s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
+  .pad-label{ font-size:11px; color:rgba(255,255,255,0.8); font-weight:700; text-align:center; }
+
+  /* ---------- LAYOUT ---------- */
+  .wrap{
+    max-width:1180px; margin:22px auto; padding:0 20px 60px;
+    display:grid; grid-template-columns: 1fr 380px; gap:22px; align-items:start;
+  }
+  @media (max-width: 980px){
+    .wrap{ grid-template-columns:1fr; }
+  }
+
+  main{ min-width:0; }
+
+  .mission-panel{ display:none; animation: fadein .35s ease; }
+  .mission-panel.active{ display:block; }
+  @keyframes fadein{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .card{
+    background:var(--bg-panel); border-radius:var(--radius);
+    box-shadow:0 8px 24px var(--shadow); padding:26px;
+    border:1px solid var(--line);
+  }
+  .mission-badge{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--pond); color:var(--forest); font-weight:800; font-size:13px;
+    padding:6px 14px; border-radius:999px; margin-bottom:14px;
+  }
+  .mission-title{ font-size:clamp(20px,2.6vw,28px); margin-bottom:8px; display:flex; gap:10px; align-items:center;}
+  .mission-intro{
+    font-size:17px; color:var(--text-soft); font-weight:600; margin-bottom:18px; line-height:1.5;
+  }
+  .tip-box{
+    background:#FFF6E4; border:2px dashed var(--sun); border-radius:var(--radius-sm);
+    padding:14px 16px; font-weight:700; margin-bottom:18px; font-size:15px;
+  }
+
+  /* Turtle stage visuals */
+  .stage{
+    background: linear-gradient(180deg,#F2FAF5,#E4F3EA);
+    border-radius:var(--radius-sm); border:1px solid var(--line);
+    min-height:140px; display:flex; align-items:center; justify-content:center;
+    margin-bottom:18px; position:relative; overflow:hidden;
+  }
+  .stage .turtle-icon{ font-size:56px; transition: all .6s cubic-bezier(.34,1.56,.64,1); }
+  .stage.hidden-turtle .turtle-icon{ opacity:0; transform:scale(.3); }
+
+  /* Blocks / ordering */
+  .blocks-pool{
+    display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;
+  }
+  .block{
+    background:var(--bg-panel); border:2px solid var(--leaf);
+    color:var(--forest); font-weight:800; font-size:15px;
+    padding:12px 16px; border-radius:14px; position:relative;
+    transition: all .18s ease; user-select:none;
+  }
+  .block:hover{ transform:translateY(-2px); box-shadow:0 6px 14px rgba(46,158,108,.25); }
+  .block.selected{
+    background:var(--leaf); color:#fff; opacity:.55; cursor:default; transform:none;
+  }
+  .block .badge-num{
+    position:absolute; top:-10px; right:-10px; background:var(--coral); color:#fff;
+    width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,.25);
+  }
+  .order-preview{
+    display:flex; flex-wrap:wrap; gap:8px; min-height:44px;
+    background:var(--pond); border-radius:var(--radius-sm); padding:10px; margin-bottom:16px;
+  }
+  .order-preview .chip{
+    background:#fff; border:1px solid var(--leaf); color:var(--forest); font-weight:700;
+    padding:6px 12px; border-radius:999px; font-size:13px;
+  }
+  .order-preview .empty-msg{ color:var(--text-soft); font-weight:600; font-size:14px; }
+
+  .row-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:6px; }
+
+  .btn{
+    padding:13px 22px; border-radius:14px; font-weight:800; font-size:15px;
+    transition: all .15s ease; box-shadow:0 4px 0 rgba(0,0,0,.12);
+  }
+  .btn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.12); }
+  .btn-primary{ background:var(--leaf); color:#fff; }
+  .btn-primary:hover{ background:#278a5e; }
+  .btn-secondary{ background:#fff; color:var(--forest); border:2px solid var(--leaf); box-shadow:none; }
+  .btn-secondary:hover{ background:var(--pond); }
+  .btn-hint{ background:var(--sun); color:#4A3300; }
+  .btn-hint:hover{ background:var(--sun-deep); color:#fff; }
+  .btn-big{ padding:16px 28px; font-size:17px; }
+  .btn[disabled]{ opacity:.5; cursor:not-allowed; box-shadow:none; }
+
+  .feedback{
+    margin-top:14px; padding:12px 16px; border-radius:var(--radius-sm);
+    font-weight:800; font-size:15px; display:none;
+  }
+  .feedback.show{ display:block; animation: fadein .3s ease; }
+  .feedback.ok{ background:#E4F8EC; color:#1C7A44; border:2px solid #7FD9A4; }
+  .feedback.err{ background:#FDEEED; color:#B4392A; border:2px solid #F3B3AB; }
+
+  .hint-box{
+    margin-top:12px; background:#FFF9EC; border:2px solid var(--sun); border-radius:var(--radius-sm);
+    padding:12px 16px; font-weight:700; font-size:14px; display:none; color:#6b4f04;
+  }
+  .hint-box.show{ display:block; }
+
+  .next-wrap{ margin-top:20px; display:none; }
+  .next-wrap.show{ display:block; animation: fadein .4s ease; }
+
+  /* Mission 4 - catch game */
+  .play-area{
+    position:relative; height:320px; border-radius:var(--radius-sm);
+    background: radial-gradient(circle at 30% 20%, #F2FAF5, #DDF0E5 70%);
+    border:2px solid var(--line); overflow:hidden; margin-bottom:14px;
+    touch-action:manipulation;
+  }
+  .play-turtle{
+    position:absolute; font-size:50px; background:none; padding:0;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.25));
+    transition: left .5s cubic-bezier(.34,1.56,.64,1), top .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .play-turtle:hover{ transform:scale(1.08); }
+  .score-line{
+    display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; margin-bottom:12px;
+    color:var(--forest);
+  }
+  .float-txt{
+    position:absolute; font-weight:900; font-size:22px; color:var(--coral);
+    pointer-events:none; animation: floatUp 1s ease forwards;
+  }
+  @keyframes floatUp{ 0%{opacity:1; transform:translateY(0);} 100%{opacity:0; transform:translateY(-40px);} }
+  .victory-banner{
+    display:none; text-align:center; background:linear-gradient(135deg,var(--sun),var(--coral));
+    color:#fff; padding:18px; border-radius:var(--radius-sm); font-size:22px; font-weight:900; margin-top:12px;
+  }
+  .victory-banner.show{ display:block; animation:fadein .4s ease; }
+
+  /* Multiple choice (mission 6) */
+  .mc-options{ display:flex; flex-direction:column; gap:10px; margin-bottom:8px; }
+  .mc-option{
+    text-align:left; background:#fff; border:2px solid var(--line); border-radius:14px;
+    padding:14px 16px; font-weight:700; font-size:15px; font-family:'Courier New', monospace;
+    color:var(--forest); transition: all .15s ease;
+  }
+  .mc-option:hover{ border-color:var(--leaf); background:var(--pond); }
+  .mc-option.correct{ background:#E4F8EC; border-color:var(--leaf); }
+  .mc-option.wrong{ background:#FDEEED; border-color:var(--coral); }
+
+  code.inline{
+    background:#EFF6F1; color:var(--forest); font-family:'Courier New', monospace;
+    padding:2px 6px; border-radius:6px; font-weight:700;
+  }
+
+  /* ---------- SIDEBAR: code panel ---------- */
+  aside{ position:sticky; top:18px; }
+  .code-card{
+    background:#0F1F17; color:#D7F5E4; border-radius:var(--radius);
+    box-shadow:0 8px 24px var(--shadow); overflow:hidden;
+  }
+  .code-head{
+    background:#0A1710; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid #1D3527;
+  }
+  .code-head h3{ color:#fff; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .code-dots{ display:flex; gap:6px; }
+  .code-dots span{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .code-dots span:nth-child(1){ background:#E8604C; }
+  .code-dots span:nth-child(2){ background:#F5B324; }
+  .code-dots span:nth-child(3){ background:#2E9E6C; }
+  pre#codeOutput{
+    margin:0; padding:18px; font-family:'Courier New', monospace; font-size:13.2px;
+    line-height:1.55; white-space:pre-wrap; word-break:break-word; max-height:420px; overflow-y:auto;
+  }
+  .code-actions{ padding:14px 16px 18px; display:flex; flex-direction:column; gap:10px; }
+  .btn-copy{
+    background:var(--sun); color:#4A3300; padding:14px; border-radius:14px; font-weight:900; font-size:15px;
+  }
+  .btn-copy:hover{ background:var(--sun-deep); color:#fff; }
+  .btn-test{
+    background:var(--coral); color:#fff; padding:14px; border-radius:14px; font-weight:900; font-size:15px;
+  }
+  .btn-test:hover{ background:var(--coral-deep); }
+  .copy-confirm{
+    text-align:center; font-weight:800; color:var(--leaf-light); font-size:13px; display:none;
+  }
+  .copy-confirm.show{ display:block; animation:fadein .3s ease; }
+
+  .stars-panel{
+    margin-top:16px; background:var(--bg-panel); border-radius:var(--radius); padding:16px 18px;
+    box-shadow:0 8px 24px var(--shadow); border:1px solid var(--line);
+  }
+  .stars-panel h3{ font-size:14px; color:var(--forest); margin-bottom:8px; }
+  .rewards-log{ display:flex; flex-direction:column; gap:6px; max-height:150px; overflow-y:auto; }
+  .rewards-log .rlog{ font-size:13px; font-weight:700; color:var(--text-soft); }
+
+  footer{ text-align:center; padding:18px; color:var(--text-soft); font-size:12px; }
+
+  @media (max-width:600px){
+    .pads{ display:none; }
+    .card{ padding:18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-block">
+      <h1>🐢 ATRAPA LA TORTUGA</h1>
+      <div class="sub">Misión 1 — Press and Play 🎮</div>
+    </div>
+    <div class="stars-counter">⭐ <span id="starsTotal">0</span> estrellas</div>
+  </div>
+  <div class="pond-track">
+    <div class="pond-line"></div>
+    <div class="pond-line-fill" id="pondFill" style="width:0%"></div>
+    <div class="pads" id="pads"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+
+    <!-- MISIÓN 1 -->
+    <section class="mission-panel active" data-mission="1">
+      <div class="card">
+        <div class="mission-badge">🐢 Misión 1 de 6</div>
+        <h2 class="mission-title">Conoce a la tortuga</h2>
+        <p class="mission-intro">Primero vamos a crear nuestra tortuga. Ordena los bloques haciendo clic en el orden correcto.</p>
+
+        <div class="stage hidden-turtle" id="stage1">
+          <div class="turtle-icon" id="turtle1">🐢</div>
+        </div>
+
+        <div class="blocks-pool" id="blocks1"></div>
+
+        <div class="order-preview" id="preview1"><span class="empty-msg">Haz clic en los bloques de arriba, en orden 👆</span></div>
+
+        <div class="row-actions">
+          <button class="btn btn-primary" id="check1">▶ COMPROBAR</button>
+          <button class="btn btn-secondary" id="reset1">🔄 Reiniciar</button>
+          <button class="btn btn-hint" id="hintBtn1">💡 DAME UNA PISTA</button>
+        </div>
+
+        <div class="feedback" id="feedback1"></div>
+        <div class="hint-box" id="hintBox1"></div>
+
+        <div class="next-wrap" id="next1">
+          <button class="btn btn-primary btn-big" id="nextBtn1">Siguiente misión ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISIÓN 2 -->
+    <section class="mission-panel" data-mission="2">
+      <div class="card">
+        <div class="mission-badge">🎯 Misión 2 de 6</div>
+        <h2 class="mission-title">Haz que la tortuga se mueva</h2>
+        <p class="mission-intro">Ahora nuestra tortuga necesita escapar. Ordena los bloques para que sepa a dónde ir.</p>
+
+        <div class="stage" id="stage2">
+          <div class="turtle-icon" id="turtle2" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);">🐢</div>
+        </div>
+
+        <div class="blocks-pool" id="blocks2"></div>
+        <div class="order-preview" id="preview2"><span class="empty-msg">Haz clic en los bloques de arriba, en orden 👆</span></div>
+
+        <div class="row-actions">
+          <button class="btn btn-primary" id="check2">▶ COMPROBAR</button>
+          <button class="btn btn-secondary" id="reset2">🔄 Reiniciar</button>
+          <button class="btn btn-hint" id="hintBtn2">💡 DAME UNA PISTA</button>
+        </div>
+
+        <div class="feedback" id="feedback2"></div>
+        <div class="hint-box" id="hintBox2"></div>
+        <div class="tip-box" id="tip2" style="display:none;">🎲 <code class="inline">randint()</code> nos ayuda a elegir un número al azar, ¡como tirar un dado!</div>
+
+        <div class="next-wrap" id="next2">
+          <button class="btn btn-primary btn-big" id="nextBtn2">Siguiente misión ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISIÓN 3 -->
+    <section class="mission-panel" data-mission="3">
+      <div class="card">
+        <div class="mission-badge">🧠 Misión 3 de 6</div>
+        <h2 class="mission-title">Crea una función</h2>
+        <p class="mission-intro">🧠 Una función es como darle una orden con nombre. Vamos a crear la orden <code class="inline">rand_move()</code> para que la tortuga sepa escapar cuando se lo pidamos.</p>
+
+        <div class="tip-box">📦 Cuando necesitemos mover la tortuga, sólo diremos <code class="inline">rand_move()</code> y ella sabrá qué hacer.</div>
+
+        <div class="blocks-pool" id="blocks3"></div>
+        <div class="order-preview" id="preview3"><span class="empty-msg">Haz clic en los bloques de arriba, en orden 👆</span></div>
+
+        <div class="row-actions">
+          <button class="btn btn-primary" id="check3">▶ COMPROBAR</button>
+          <button class="btn btn-secondary" id="reset3">🔄 Reiniciar</button>
+          <button class="btn btn-hint" id="hintBtn3">💡 DAME UNA PISTA</button>
+        </div>
+
+        <div class="feedback" id="feedback3"></div>
+        <div class="hint-box" id="hintBox3"></div>
+
+        <div class="next-wrap" id="next3">
+          <button class="btn btn-primary btn-big" id="nextBtn3">Siguiente misión ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISIÓN 4 -->
+    <section class="mission-panel" data-mission="4">
+      <div class="card">
+        <div class="mission-badge">🖱️ Misión 4 de 6</div>
+        <h2 class="mission-title">¡Atrápala!</h2>
+        <p class="mission-intro">Haz clic sobre la tortuga. ¡Consigue 3 puntos para ganar!</p>
+
+        <div class="score-line">⭐ Puntos: <span id="score4">0</span> / 3</div>
+
+        <div class="play-area" id="playArea4">
+          <button class="play-turtle" id="playTurtle4" style="left:50%; top:50%;" aria-label="Atrapa la tortuga">🐢</button>
+        </div>
+
+        <div class="victory-banner" id="victory4">🏆 ¡GUAO! ¡GANASTE!</div>
+
+        <div class="next-wrap" id="next4">
+          <button class="btn btn-primary btn-big" id="nextBtn4">Siguiente misión ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISIÓN 5 -->
+    <section class="mission-panel" data-mission="5">
+      <div class="card">
+        <div class="mission-badge">🖱️ Misión 5 de 6</div>
+        <h2 class="mission-title">¿Qué pasa cuando hacemos clic?</h2>
+        <p class="mission-intro">Cuando tocas la tortuga, pasan 3 cosas en orden. ¡Ordénalas!</p>
+
+        <div class="blocks-pool" id="blocks5"></div>
+        <div class="order-preview" id="preview5"><span class="empty-msg">Haz clic en los bloques de arriba, en orden 👆</span></div>
+
+        <div class="row-actions">
+          <button class="btn btn-primary" id="check5">▶ COMPROBAR</button>
+          <button class="btn btn-secondary" id="reset5">🔄 Reiniciar</button>
+          <button class="btn btn-hint" id="hintBtn5">💡 DAME UNA PISTA</button>
+        </div>
+
+        <div class="feedback" id="feedback5"></div>
+        <div class="hint-box" id="hintBox5"></div>
+
+        <div class="next-wrap" id="next5">
+          <button class="btn btn-primary btn-big" id="nextBtn5">Siguiente misión ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISIÓN 6 -->
+    <section class="mission-panel" data-mission="6">
+      <div class="card">
+        <div class="mission-badge">🏆 Misión 6 de 6</div>
+        <h2 class="mission-title">¿Cuándo termina el juego?</h2>
+        <p class="mission-intro">Queremos que el juego continúe hasta conseguir 3 puntos.</p>
+
+        <div class="tip-box">
+          ⭐ 0 puntos → continuar &nbsp;&nbsp; ⭐ 1 punto → continuar &nbsp;&nbsp; ⭐ 2 puntos → continuar &nbsp;&nbsp; ⭐ 3 puntos → ¡terminar! 🏁
+        </div>
+
+        <p class="mission-intro" style="margin-bottom:10px;">🔄 <strong>Mientras tengamos menos de 3 puntos, seguimos jugando.</strong><br>¿Cuál código en Python dice exactamente eso? Elige uno:</p>
+
+        <div class="mc-options" id="mcOptions6">
+          <button class="mc-option" data-correct="false">for t.points in range(3):</button>
+          <button class="mc-option" data-correct="true">while t.points &lt; 3:</button>
+          <button class="mc-option" data-correct="false">if t.points == 3:</button>
+        </div>
+
+        <div class="feedback" id="feedback6"></div>
+        <div class="hint-box" id="hintBox6"></div>
+        <button class="btn btn-hint" id="hintBtn6" style="margin-top:6px;">💡 DAME UNA PISTA</button>
+
+        <div class="next-wrap" id="next6">
+          <button class="btn btn-primary btn-big" id="nextBtn6">Ir a la Misión Final 🐍</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISIÓN FINAL -->
+    <section class="mission-panel" data-mission="final">
+      <div class="card">
+        <div class="mission-badge">🐍 Misión Final</div>
+        <h2 class="mission-title">Construye el programa</h2>
+        <p class="mission-intro">¡Lo lograste! Este es tu programa completo de Python. Pruébalo y luego cópialo en la plataforma de tu curso.</p>
+
+        <div class="play-area" id="playAreaFinal" style="height:280px;">
+          <button class="play-turtle" id="playTurtleFinal" style="left:50%; top:50%;" aria-label="Tortuga final">🐢</button>
+        </div>
+        <div class="score-line">⭐ Puntos: <span id="scoreFinal">0</span> / 3</div>
+        <div class="victory-banner" id="victoryFinal">🏆 ¡GUAO! ¡Tu programa funciona!</div>
+
+        <div class="row-actions" style="margin-top:14px;">
+          <button class="btn btn-test btn-big" id="testFinalBtn">▶️ PROBAR MI PROGRAMA</button>
+        </div>
+
+        <p class="mission-intro" style="margin-top:22px; font-size:15px;">👉 Ahora usa el panel de la derecha para copiar tu código completo y pegarlo en la plataforma de Python.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <aside>
+    <div class="code-card">
+      <div class="code-head">
+        <h3>🐍 TU CÓDIGO PYTHON</h3>
+        <div class="code-dots"><span></span><span></span><span></span></div>
+      </div>
+      <pre id="codeOutput">from turtle import *
+
+t = Turtle()</pre>
+      <div class="code-actions">
+        <button class="btn-copy" id="copyBtn">📋 COPIAR CÓDIGO</button>
+        <div class="copy-confirm" id="copyConfirm">✅ ¡Código copiado! Ahora puedes pegarlo en la plataforma de Python.</div>
+      </div>
+    </div>
+
+    <div class="stars-panel">
+      <h3>🎉 Recompensas</h3>
+      <div class="rewards-log" id="rewardsLog">
+        <div class="rlog">Completa misiones para ganar estrellas ⭐</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer>Hecho con 💚 para aprender Python jugando · Atrapa la Tortuga — Misión 1</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- UTIL ---------------- */
+  const $ = (sel, ctx) => (ctx||document).querySelector(sel);
+  const $all = (sel, ctx) => Array.from((ctx||document).querySelectorAll(sel));
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  const MISSION_ORDER = ["1","2","3","4","5","6","final"];
+  const MISSION_LABELS = {1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",final:"🏁"};
+
+  let stars = 0;
+  let completed = { 1:false,2:false,3:false,4:false,5:false,6:false,final:false };
+
+  /* ---------------- CODE STAGES ---------------- */
+  const CODE_STAGES = {
+1:
+`from turtle import *
+
+t = Turtle()
+t.color('red')
+t.penup()
+t.shape('turtle')`,
+2:
+`from turtle import *
+from random import randint
+
+w = 200
+h = 150
+
+t = Turtle()
+t.color('red')
+t.penup()
+t.shape('turtle')
+
+t.goto(randint(-w, w), randint(-h, h))`,
+3:
+`from turtle import *
+from random import randint
+
+w = 200
+h = 150
+
+t = Turtle()
+t.color('red')
+t.penup()
+t.shape('turtle')
+
+def rand_move():
+    t.goto(randint(-w, w), randint(-h, h))`,
+4:
+`from turtle import *
+from random import randint
+
+w = 200
+h = 150
+points = 0
+
+t = Turtle()
+t.color('red')
+t.penup()
+t.shape('turtle')
+t.points = 0
+
+def rand_move():
+    t.goto(randint(-w, w), randint(-h, h))`,
+5:
+`from turtle import *
+from random import randint
+
+w = 200
+h = 150
+points = 0
+
+t = Turtle()
+t.color('red')
+t.penup()
+t.shape('turtle')
+t.points = 0
+
+def rand_move():
+    t.goto(randint(-w, w), randint(-h, h))
+
+def catch(x, y):
+    t.write('¡A!', font=('Arial', 14, 'normal'))
+    t.points = t.points + 1
+    rand_move()
+
+t.onclick(catch)`,
+6:
+`from turtle import *
+from time import sleep
+from random import randint
+
+w = 200
+h = 150
+v = 100
+points = 0
+
+t = Turtle()
+t.color('red')
+t.penup()
+t.shape('turtle')
+t.speed(v)
+t.points = 0
+
+def rand_move():
+    t.goto(randint(-w, w), randint(-h, h))
+
+def catch(x, y):
+    t.write('¡A!', font=('Arial', 14, 'normal'))
+    t.points = t.points + 1
+    rand_move()
+
+t.onclick(catch)
+
+while t.points < 3:
+    sleep(1.5)
+    rand_move()`,
+final:
+`from turtle import *
+from time import sleep
+from random import randint
+
+w = 200
+h = 150
+v = 100
+points = 0
+
+t = Turtle()
+t.color('red')
+t.penup()
+t.shape('turtle')
+t.speed(v)
+t.points = 0
+
+def rand_move():
+    t.goto(randint(-w, w), randint(-h, h))
+
+def catch(x, y):
+    t.write('¡A!', font=('Arial', 14, 'normal'))
+    t.points = t.points + 1
+    rand_move()
+
+t.onclick(catch)
+
+while t.points < 3:
+    sleep(1.5)
+    rand_move()
+
+t.write('¡GUAO!', font=('Arial', 16, 'bold'))
+t.hideturtle()`
+  };
+
+  const FINAL_CODE = CODE_STAGES.final;
+
+  function updateCodePanel(stageKey){
+    $('#codeOutput').textContent = CODE_STAGES[stageKey] || CODE_STAGES[1];
+  }
+
+  /* ---------------- PROGRESS / PADS ---------------- */
+  function buildPads(){
+    const padsEl = $('#pads');
+    padsEl.innerHTML = "";
+    MISSION_ORDER.forEach((key)=>{
+      const pad = document.createElement('div');
+      pad.className = 'pad';
+      pad.innerHTML = `<div class="pad-dot" id="pad-${key}">${MISSION_LABELS[key]}</div><div class="pad-label">${key==='final' ? 'Final':'Misión '+key}</div>`;
+      padsEl.appendChild(pad);
+    });
+    const turtleMark = document.createElement('div');
+    turtleMark.className = 'pad-turtle';
+    turtleMark.id = 'padTurtle';
+    turtleMark.textContent = '🐢';
+    padsEl.style.position = 'relative';
+    padsEl.appendChild(turtleMark);
+  }
+
+  function updateProgress(currentKey){
+    const idx = MISSION_ORDER.indexOf(currentKey);
+    const total = MISSION_ORDER.length;
+    // fill based on completed missions before current
+    let doneCount = 0;
+    for(const k of MISSION_ORDER){
+      if(completed[k]) doneCount++;
+      $('#pad-'+k).classList.toggle('done', !!completed[k]);
+      $('#pad-'+k).classList.toggle('current', k === currentKey);
+    }
+    const pct = (idx/(total-1))*100;
+    $('#pondFill').style.width = pct + '%';
+    const turtleMark = $('#padTurtle');
+    turtleMark.style.left = `calc(${pct}% - 11px)`;
+  }
+
+  /* ---------------- REWARDS ---------------- */
+  function addStars(n, msg){
+    stars += n;
+    $('#starsTotal').textContent = stars;
+    const log = $('#rewardsLog');
+    const entry = document.createElement('div');
+    entry.className = 'rlog';
+    entry.textContent = msg;
+    log.prepend(entry);
+  }
+
+  /* ---------------- NAVIGATION ---------------- */
+  function goToMission(key){
+    $all('.mission-panel').forEach(p=>p.classList.remove('active'));
+    $(`.mission-panel[data-mission="${key}"]`).classList.add('active');
+    updateProgress(key);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  /* =========================================================
+     GENERIC ORDERING MISSION BUILDER
+     ========================================================= */
+  function buildOrderingMission(cfg){
+    const { missionKey, blocks, correctOrder, hints, poolId, previewId,
+            checkId, resetId, hintBtnId, feedbackId, hintBoxId, nextWrapId,
+            successMsg, codeStage, extraOnSuccess } = cfg;
+
+    const poolEl = $('#'+poolId);
+    const previewEl = $('#'+previewId);
+    const feedbackEl = $('#'+feedbackId);
+    const hintBoxEl = $('#'+hintBoxId);
+    const nextWrapEl = $('#'+nextWrapId);
+
+    let selection = [];
+    let hintIndex = 0;
+
+    const shuffled = shuffle(blocks);
+    poolEl.innerHTML = "";
+    shuffled.forEach(b=>{
+      const btn = document.createElement('button');
+      btn.className = 'block';
+      btn.dataset.id = b.id;
+      btn.innerHTML = b.label;
+      btn.addEventListener('click', ()=>{
+        if(btn.classList.contains('selected')) return;
+        selection.push(b.id);
+        btn.classList.add('selected');
+        const numTag = document.createElement('span');
+        numTag.className = 'badge-num';
+        numTag.textContent = selection.length;
+        btn.appendChild(numTag);
+        renderPreview();
+      });
+      poolEl.appendChild(btn);
+    });
+
+    function renderPreview(){
+      if(selection.length === 0){
+        previewEl.innerHTML = '<span class="empty-msg">Haz clic en los bloques de arriba, en orden 👆</span>';
+        return;
+      }
+      previewEl.innerHTML = "";
+      selection.forEach((id,i)=>{
+        const b = blocks.find(x=>x.id===id);
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = `${i+1}. ${b.short || b.label}`;
+        previewEl.appendChild(chip);
+      });
+    }
+
+    function reset(){
+      selection = [];
+      renderPreview();
+      $all('.block', poolEl).forEach(btn=>{
+        btn.classList.remove('selected');
+        const tag = $('.badge-num', btn);
+        if(tag) tag.remove();
+      });
+      feedbackEl.classList.remove('show','ok','err');
+      feedbackEl.textContent = "";
+    }
+
+    $('#'+resetId).addEventListener('click', reset);
+
+    $('#'+checkId).addEventListener('click', ()=>{
+      if(selection.length !== correctOrder.length){
+        feedbackEl.className = 'feedback show err';
+        feedbackEl.textContent = "🧐 ¡Todavía faltan bloques por ordenar!";
+        return;
+      }
+      const ok = selection.every((id,i)=> id === correctOrder[i]);
+      if(ok){
+        feedbackEl.className = 'feedback show ok';
+        feedbackEl.textContent = successMsg;
+        completed[missionKey] = true;
+        updateProgress(missionKey);
+        addStars(1, `⭐ +1 estrella — ¡Misión ${missionKey==='final'?'Final':missionKey} completada!`);
+        if(codeStage) updateCodePanel(codeStage);
+        if(extraOnSuccess) extraOnSuccess();
+        nextWrapEl.classList.add('show');
+        $all('.block', poolEl).forEach(b=> b.style.pointerEvents='none');
+      } else {
+        feedbackEl.className = 'feedback show err';
+        feedbackEl.textContent = "💡 Casi... ¡pero el orden no es correcto! Prueba de nuevo o pide una pista.";
+      }
+    });
+
+    $('#'+hintBtnId).addEventListener('click', ()=>{
+      if(hintIndex < hints.length){
+        hintBoxEl.classList.add('show');
+        hintBoxEl.textContent = "💡 " + hints[hintIndex];
+        hintIndex++;
+        if(hintIndex >= hints.length){
+          $('#'+hintBtnId).textContent = "👀 VER LA RESPUESTA";
+        }
+      } else {
+        // reveal answer
+        reset();
+        correctOrder.forEach((id)=>{
+          const btn = $all('.block', poolEl).find(b=>b.dataset.id===id);
+          btn.click();
+        });
+        hintBoxEl.textContent = "👀 ¡Aquí está el orden correcto! Ahora presiona COMPROBAR.";
+      }
+    });
+  }
+
+  /* =========================================================
+     MISIÓN 1
+     ========================================================= */
+  buildOrderingMission({
+    missionKey: 1,
+    poolId:'blocks1', previewId:'preview1', checkId:'check1', resetId:'reset1',
+    hintBtnId:'hintBtn1', feedbackId:'feedback1', hintBoxId:'hintBox1', nextWrapId:'next1',
+    blocks: [
+      {id:'create', label:'🧩 Crear una tortuga', short:'Crear tortuga'},
+      {id:'color', label:'🧩 Cambiar color a rojo', short:'Color rojo'},
+      {id:'penup', label:'🧩 Levantar el lápiz', short:'Levantar lápiz'},
+      {id:'shape', label:'🧩 Cambiar forma a tortuga', short:'Forma tortuga'},
+    ],
+    correctOrder: ['create','color','penup','shape'],
+    hints: [
+      "Piensa: ¿qué necesitamos hacer antes de cambiar el color?",
+      "Primero debemos crear la tortuga."
+    ],
+    successMsg: "🎉 ¡Muy bien! ¡Ya tenemos nuestra tortuga!",
+    codeStage: 1,
+    extraOnSuccess: ()=>{
+      $('#stage1').classList.remove('hidden-turtle');
+      $('#turtle1').style.color = 'crimson';
+    }
+  });
+
+  /* =========================================================
+     MISIÓN 2
+     ========================================================= */
+  buildOrderingMission({
+    missionKey: 2,
+    poolId:'blocks2', previewId:'preview2', checkId:'check2', resetId:'reset2',
+    hintBtnId:'hintBtn2', feedbackId:'feedback2', hintBoxId:'hintBox2', nextWrapId:'next2',
+    blocks: [
+      {id:'random', label:'🧩 Elegir una posición al azar', short:'Posición al azar'},
+      {id:'goto', label:'🧩 Ir a esa posición', short:'Ir a la posición'},
+    ],
+    correctOrder: ['random','goto'],
+    hints: [
+      "Piensa: ¿la tortuga puede ir a un lugar antes de saber cuál es ese lugar?",
+      "Primero elegimos la posición al azar, y luego vamos hacia ella."
+    ],
+    successMsg: "🎯 ¡Perfecto! La tortuga ya sabe escapar a un lugar al azar.",
+    codeStage: 2,
+    extraOnSuccess: ()=>{
+      $('#tip2').style.display = 'block';
+      const t = $('#turtle2');
+      const area = $('#stage2');
+      const maxX = area.clientWidth/2 - 40;
+      const maxY = area.clientHeight/2 - 30;
+      const rx = (Math.random()*2-1)*maxX;
+      const ry = (Math.random()*2-1)*maxY;
+      t.style.transition = 'left .8s ease, top .8s ease';
+      t.style.left = `calc(50% + ${rx}px)`;
+      t.style.top = `calc(50% + ${ry}px)`;
+    }
+  });
+
+  /* =========================================================
+     MISIÓN 3
+     ========================================================= */
+  buildOrderingMission({
+    missionKey: 3,
+    poolId:'blocks3', previewId:'preview3', checkId:'check3', resetId:'reset3',
+    hintBtnId:'hintBtn3', feedbackId:'feedback3', hintBoxId:'hintBox3', nextWrapId:'next3',
+    blocks: [
+      {id:'def', label:'🧩 def rand_move():', short:'def rand_move():'},
+      {id:'body', label:'🧩 t.goto(randint(-w, w), randint(-h, h))', short:'t.goto(...)'},
+    ],
+    correctOrder: ['def','body'],
+    hints: [
+      "Piensa: ¿primero le ponemos nombre a la orden, o primero decimos qué hace?",
+      "Primero va def rand_move():, y debajo va lo que hace la función."
+    ],
+    successMsg: "🐢 ¡La tortuga ya sabe cómo escapar!",
+    codeStage: 3
+  });
+
+  /* =========================================================
+     MISIÓN 4 — Atrápala
+     ========================================================= */
+  (function setupMission4(){
+    const area = $('#playArea4');
+    const turtle = $('#playTurtle4');
+    const scoreEl = $('#score4');
+    const victoryEl = $('#victory4');
+    const nextWrap = $('#next4');
+    let points = 0;
+    let won = false;
+
+    function randomPos(){
+      const w = area.clientWidth, h = area.clientHeight;
+      const x = Math.random()*(w-70)+10;
+      const y = Math.random()*(h-70)+10;
+      turtle.style.left = x + 'px';
+      turtle.style.top = y + 'px';
+    }
+    randomPos();
+
+    turtle.addEventListener('click', (e)=>{
+      if(won) return;
+      points++;
+      scoreEl.textContent = points;
+
+      const floatTxt = document.createElement('div');
+      floatTxt.className = 'float-txt';
+      floatTxt.textContent = '¡A!';
+      floatTxt.style.left = turtle.style.left;
+      floatTxt.style.top = turtle.style.top;
+      area.appendChild(floatTxt);
+      setTimeout(()=> floatTxt.remove(), 1000);
+
+      if(points >= 3){
+        won = true;
+        victoryEl.classList.add('show');
+        turtle.style.display = 'none';
+        completed[4] = true;
+        updateProgress(4);
+        addStars(1, "⭐ +1 estrella — ¡Misión 4 completada!");
+        nextWrap.classList.add('show');
+      } else {
+        randomPos();
+      }
+    });
+  })();
+
+  /* =========================================================
+     MISIÓN 5
+     ========================================================= */
+  buildOrderingMission({
+    missionKey: 5,
+    poolId:'blocks5', previewId:'preview5', checkId:'check5', resetId:'reset5',
+    hintBtnId:'hintBtn5', feedbackId:'feedback5', hintBoxId:'hintBox5', nextWrapId:'next5',
+    blocks: [
+      {id:'write', label:"🟦 t.write('¡A!')  → Escribe ¡A!", short:"Escribe ¡A!"},
+      {id:'points', label:"🟨 t.points = t.points + 1  → Suma un punto", short:"Suma un punto"},
+      {id:'move', label:"🟩 rand_move()  → Hace que la tortuga escape", short:"La tortuga escapa"},
+    ],
+    correctOrder: ['write','points','move'],
+    hints: [
+      "Piensa: cuando la tocas, primero aparece un mensaje en pantalla.",
+      "Primero se escribe ¡A!, después se suma el punto, y al final la tortuga escapa."
+    ],
+    successMsg: "🎉 ¡Exacto! Así es como reacciona la tortuga cuando la tocas.",
+    codeStage: 5
+  });
+
+  /* =========================================================
+     MISIÓN 6 — Opción múltiple (while)
+     ========================================================= */
+  (function setupMission6(){
+    const options = $all('.mc-option', $('#mcOptions6'));
+    const feedbackEl = $('#feedback6');
+    const hintBoxEl = $('#hintBox6');
+    const nextWrap = $('#next6');
+    let answered = false;
+    let hintIndex = 0;
+    const hints = [
+      "Piensa: ¿qué palabra en Python significa 'mientras'?",
+      "La respuesta es: while t.points < 3:"
+    ];
+
+    options.forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        if(answered) return;
+        const correct = opt.dataset.correct === 'true';
+        if(correct){
+          answered = true;
+          opt.classList.add('correct');
+          feedbackEl.className = 'feedback show ok';
+          feedbackEl.textContent = "🔄 ¡Correcto! Mientras tengamos menos de 3 puntos, seguimos jugando.";
+          completed[6] = true;
+          updateProgress(6);
+          addStars(1, "⭐ +1 estrella — ¡Misión 6 completada!");
+          updateCodePanel(6);
+          nextWrap.classList.add('show');
+          options.forEach(o=> o.style.pointerEvents='none');
+        } else {
+          opt.classList.add('wrong');
+          feedbackEl.className = 'feedback show err';
+          feedbackEl.textContent = "💡 Casi... ¡intenta con otra opción!";
+        }
+      });
+    });
+
+    $('#hintBtn6').addEventListener('click', ()=>{
+      if(hintIndex < hints.length){
+        hintBoxEl.classList.add('show');
+        hintBoxEl.textContent = "💡 " + hints[hintIndex];
+        hintIndex++;
+      }
+    });
+  })();
+
+  /* =========================================================
+     MISIÓN FINAL — probar programa
+     ========================================================= */
+  (function setupFinal(){
+    const area = $('#playAreaFinal');
+    const turtle = $('#playTurtleFinal');
+    const scoreEl = $('#scoreFinal');
+    const victoryEl = $('#victoryFinal');
+    let points = 0;
+    let autoTimer = null;
+    let running = false;
+
+    function randomPos(){
+      const w = area.clientWidth, h = area.clientHeight;
+      const x = Math.random()*(w-70)+10;
+      const y = Math.random()*(h-70)+10;
+      turtle.style.left = x + 'px';
+      turtle.style.top = y + 'px';
+    }
+
+    function endGame(){
+      running = false;
+      clearInterval(autoTimer);
+      victoryEl.classList.add('show');
+      turtle.style.display = 'none';
+    }
+
+    function catchTurtle(){
+      if(!running || points>=3) return;
+      points++;
+      scoreEl.textContent = points;
+      const floatTxt = document.createElement('div');
+      floatTxt.className = 'float-txt';
+      floatTxt.textContent = '¡A!';
+      floatTxt.style.left = turtle.style.left;
+      floatTxt.style.top = turtle.style.top;
+      area.appendChild(floatTxt);
+      setTimeout(()=> floatTxt.remove(), 1000);
+      if(points >= 3){
+        endGame();
+      } else {
+        randomPos();
+      }
+    }
+
+    turtle.addEventListener('click', catchTurtle);
+
+    $('#testFinalBtn').addEventListener('click', ()=>{
+      points = 0;
+      scoreEl.textContent = 0;
+      victoryEl.classList.remove('show');
+      turtle.style.display = 'block';
+      randomPos();
+      running = true;
+      clearInterval(autoTimer);
+      autoTimer = setInterval(()=>{
+        if(!running) return;
+        randomPos();
+      }, 1500);
+    });
+  })();
+
+  /* =========================================================
+     NEXT MISSION BUTTONS
+     ========================================================= */
+  $('#nextBtn1').addEventListener('click', ()=> goToMission('2'));
+  $('#nextBtn2').addEventListener('click', ()=> goToMission('3'));
+  $('#nextBtn3').addEventListener('click', ()=> goToMission('4'));
+  $('#nextBtn4').addEventListener('click', ()=> goToMission('5'));
+  $('#nextBtn5').addEventListener('click', ()=> goToMission('6'));
+  $('#nextBtn6').addEventListener('click', ()=>{
+    updateCodePanel('final');
+    goToMission('final');
+  });
+
+  /* =========================================================
+     COPY BUTTON
+     ========================================================= */
+  $('#copyBtn').addEventListener('click', async ()=>{
+    const text = FINAL_CODE;
+    try{
+      await navigator.clipboard.writeText(text);
+    }catch(e){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); }catch(err){}
+      document.body.removeChild(ta);
+    }
+    const confirmEl = $('#copyConfirm');
+    confirmEl.classList.add('show');
+    setTimeout(()=> confirmEl.classList.remove('show'), 3200);
+  });
+
+  /* ---------------- INIT ---------------- */
+  buildPads();
+  updateProgress('1');
+})();
+</script>
+</body>
+</html>
